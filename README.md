@@ -17,15 +17,13 @@ This guide describes `feature/contacts-api-routing` at `59fb8e0` and its documen
 | `/contactos/:id` | Contact detail |
 | Other paths | Not-found page |
 
-[`src/components/`](src/components) contains the shared navigation, list, and row components. [`src/pages/`](src/pages) contains the routed views. The [contact service](src/services/contactsService.ts) uses `fetch` for `GET /users` and `GET /users/{id}` against [JSONPlaceholder](https://jsonplaceholder.typicode.com/users), checks HTTP status, and returns typed results. Both list and detail render loading and error states. Detail request failures currently share the same user-facing message.
+[`src/components/`](src/components) contains the shared navigation, list, and row components. [`src/pages/`](src/pages) contains the routed views. The [contact service](src/services/contactsService.ts) uses `fetch` for `GET /users` and `GET /users/{id}` against [JSONPlaceholder](https://jsonplaceholder.typicode.com/users), checks HTTP status, and returns typed results. Both list and detail render loading and error states. The detail distinguishes a missing contact (HTTP 404) from other request failures. Changing the detail ID restarts loading and cancels the previous request.
 
 ## Run locally
 
-Use Node.js 24.15+ in the 24.x line and npm. The public sample API requires internet access. Its base URL is set in the contact service.
+Use Node.js 24.15+ in the 24.x line and npm. Run these commands from the repository root. The public sample API requires internet access. Its base URL is set in the contact service.
 
 ```sh
-git clone --branch feature/contacts-api-routing https://github.com/Cris0607/react-contacts-dashboard.git
-cd react-contacts-dashboard
 npm ci
 npm run dev
 ```

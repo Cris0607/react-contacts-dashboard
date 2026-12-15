@@ -5,20 +5,31 @@ import { getContact } from '../services/contactsService'
 
 function ContactDetailPage() {
   const { id } = useParams()
+  return id ? <ContactDetailView key={id} id={id} /> : null
+}
 
-  const [contact, setContact] = useState<ContactDetail | null>(null)
+function ContactDetailView({ id }: { id: string }) {
+  const [contact, setContact] = useState<ContactDetail | null | undefined>(undefined)
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!id) return
-
-    getContact(id)
-      .then(setContact)
-      .catch(() => setError('Contacto no encontrado'))
+    const controller = new AbortController()
+    getContact(id, controller.signal)
+      .then((result) => {
+        if (!controller.signal.aborted) setContact(result)
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setError('No se pudo cargar el contacto')
+      })
+    return () => controller.abort()
   }, [id])
 
-  if (error) {
-    return <div className="alert alert-danger">{error}</div>
+  if (error || contact === null) {
+    return (
+      <div className="alert alert-danger" role="alert">
+        {error ?? 'Contacto no encontrado'}
+      </div>
+    )
   }
 
   if (!contact) {
